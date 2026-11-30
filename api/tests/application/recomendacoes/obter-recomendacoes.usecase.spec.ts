@@ -17,12 +17,26 @@ function condicoes(praia: IPraia, nota: number): CondicoesPraiaDTO {
         motivos: ['Condições favoráveis dentro dos critérios da avaliação.'],
         alertas: [],
         confianca: 'alta' as const,
+        metricas: {
+            vento: {
+                nivel: 'leve' as const,
+                rotulo: 'Leve',
+                escala: ['Leve', 'Moderado', 'Forte', 'Muito forte'],
+                indiceAtual: 0,
+                impacto: 'Para tomar banho: pouco incômodo esperado com o vento.',
+            },
+            ondas: null,
+            chuva: null,
+        },
     };
     return {
         praia,
         data: '2026-11-28',
         periodo: 'manha',
+        status: 'fresh',
+        geradoEm: '2026-11-28T15:00:00.000Z',
         atualizadoEm: '2026-11-28T15:00:00.000Z',
+        expiraEm: '2026-11-28T17:00:00.000Z',
         clima: {
             temperaturaMediaC: 25,
             sensacaoTermicaMediaC: 26,
@@ -71,6 +85,7 @@ describe('ObterRecomendacoesUseCase', () => {
             'uma',
         ]);
         expect(result.dados.recomendacoes.map((recomendacao) => recomendacao.posicao)).toEqual([1, 2]);
+        expect(result.dados.recomendacoes[0].metricas).toEqual(condicoes(praias[1], 90).avaliacoes.banho.metricas);
         expect(consultarCondicoes.execute).toHaveBeenCalledTimes(2);
         expect(result.dados.geradoEm).toBe('2026-11-28T15:00:00.000Z');
     });

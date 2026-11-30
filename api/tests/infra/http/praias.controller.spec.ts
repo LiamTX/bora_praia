@@ -1,5 +1,6 @@
 import { INestApplication, ValidationPipe } from '@nestjs/common';
 import { Test } from '@nestjs/testing';
+import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
 import { Response } from '@application/response';
 import { ErrorFilter } from '@nest/error.filter';
 import { PraiaController } from '@nest/_modules/praia/praia.controller';
@@ -12,6 +13,7 @@ describe('PraiaController', () => {
         listar: jest.fn().mockResolvedValue({ dados: [] }),
         consultar: jest.fn().mockResolvedValue({ dados: { id: 'canasvieiras' } }),
         consultarCondicoes: jest.fn().mockResolvedValue({ dados: { periodo: 'manha' } }),
+        consultarPrevisao: jest.fn().mockResolvedValue({ dados: { dias: [] } }),
         obterRecomendacoes: jest.fn().mockResolvedValue({ dados: { recomendacoes: [] } }),
     };
 
@@ -39,6 +41,11 @@ describe('PraiaController', () => {
             { slug: 'canasvieiras', data: '2026-11-28', periodo: 'manha' },
         ],
         [
+            '/api/v1/praias/canasvieiras/previsao?dias=2',
+            'consultarPrevisao',
+            { slug: 'canasvieiras', dias: 2 },
+        ],
+        [
             '/api/v1/recomendacoes?objetivo=banho&data=2026-11-28&periodo=manha',
             'obterRecomendacoes',
             { objetivo: 'banho', data: '2026-11-28', periodo: 'manha' },
@@ -63,5 +70,20 @@ describe('PraiaController', () => {
 
     it('mantém o helper de envelope fora das regras de negócio', () => {
         expect(Response.success({ dados: [] })).toEqual({ data: { dados: [] }, statusCode: 200, message: null });
+    });
+
+    it('expõe os contratos e modelos no Swagger', () => {
+        const document = SwaggerModule.createDocument(app, new DocumentBuilder().build());
+
+        expect(Object.keys(document.paths)).toEqual(expect.arrayContaining([
+            '/api/v1/praias',
+            '/api/v1/praias/{slug}',
+            '/api/v1/praias/{slug}/condicoes',
+            '/api/v1/praias/{slug}/previsao',
+            '/api/v1/recomendacoes',
+        ]));
+        expect(Object.keys(document.components.schemas)).toEqual(expect.arrayContaining([
+            'ClimaPeriodoDto', 'MarPeriodoDto', 'AvaliacaoPraiaDto', 'AlertaDto', 'FonteDadosDto',
+        ]));
     });
 });

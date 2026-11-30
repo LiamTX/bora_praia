@@ -114,6 +114,12 @@ export interface OpenMeteoErrorResponseDTO {
     reason: string;
 }
 
+export interface ForecastCoordinate {
+    latitude: number;
+    longitude: number;
+}
+
 export interface IOpenMeteoForecastService {
     obterPrevisao(latitude: number, longitude: number): Promise<OpenMeteoForecastResponseDTO>;
+    obterPrevisoes(points: ForecastCoordinate[]): Promise<OpenMeteoForecastResponseDTO[]>;
 }

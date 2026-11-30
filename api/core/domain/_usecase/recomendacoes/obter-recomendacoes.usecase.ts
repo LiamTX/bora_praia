@@ -4,6 +4,7 @@ import {
     ConfiancaDTO,
     FonteDadosDTO,
     MarPeriodoDTO,
+    MetricasAvaliacaoDTO,
     ObjetivoDTO,
     PeriodoDTO,
     SituacaoDTO,
@@ -24,6 +25,7 @@ export interface RecomendacaoPraiaDTO {
     motivos: string[];
     alertas: AlertaDTO[];
     confianca: ConfiancaDTO;
+    metricas: MetricasAvaliacaoDTO;
     clima: ClimaPeriodoDTO;
     mar: MarPeriodoDTO;
 }

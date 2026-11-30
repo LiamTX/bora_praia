@@ -10,6 +10,9 @@ export interface RepositoryProxyRegistration<T> {
 
 @Module({})
 export class RepositoryProxyModule {
+    static FORECAST_LATEST_REPOSITORY = 'ForecastLatestRepository';
+    static INGESTION_RUN_REPOSITORY = 'IngestionRunRepository';
+
     static register<T>(registrations: RepositoryProxyRegistration<T>[] = []): DynamicModule {
         const providers = registrations.map((registration) => ({
             provide: registration.provide,

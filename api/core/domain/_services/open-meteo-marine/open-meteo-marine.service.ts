@@ -1,4 +1,5 @@
 import {
+    ForecastCoordinate,
     NullableNumberArrayDTO,
     OpenMeteoErrorResponseDTO,
 } from '@domain/_services/open-meteo-forecast/open-meteo-forecast.service';
@@ -73,4 +74,5 @@ export type OpenMeteoMarineErrorResponseDTO = OpenMeteoErrorResponseDTO;
 
 export interface IOpenMeteoMarineService {
     obterPrevisao(latitude: number, longitude: number): Promise<OpenMeteoMarineResponseDTO>;
+    obterPrevisoes(points: ForecastCoordinate[]): Promise<OpenMeteoMarineResponseDTO[]>;
 }

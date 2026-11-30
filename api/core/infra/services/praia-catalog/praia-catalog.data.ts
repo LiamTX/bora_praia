@@ -68,6 +68,7 @@ function entrada(dados: EntradaCatalogo): IPraia {
         revisadoEm: null,
         revisadoPor: null,
         ...dados,
+        forecastPointId: dados.previsaoDe ?? dados.id,
         fonteLocalizacao: dados.fonteLocalizacao ?? fonte(dados.precisaoCoordenada),
         ativo:
             dados.ativo === true &&

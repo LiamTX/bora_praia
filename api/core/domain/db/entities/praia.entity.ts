@@ -20,6 +20,7 @@ export interface IPraia {
     regiao: string;
     segmentoDe: string | null;
     previsaoDe: string | null;
+    forecastPointId: string;
     latitude: number | null;
     longitude: number | null;
     precisaoCoordenada: PrecisaoCoordenada;

@@ -44,6 +44,7 @@ export class ObterRecomendacoesUseCase implements IObterRecomendacoesUseCase {
                     motivos: avaliacao.motivos,
                     alertas: avaliacao.alertas,
                     confianca: avaliacao.confianca,
+                    metricas: avaliacao.metricas,
                     clima: condicao.clima,
                     mar: condicao.mar,
                 };

@@ -1,3 +1,5 @@
+import { interpretarMetricas } from '@application/_shared/interpretar-metricas';
+import { RECOMENDACAO_CONFIG as config } from '@application/_shared/recomendacao.config';
 import {
     AlertaDTO,
     AvaliacaoPraiaDTO,
@@ -53,11 +55,11 @@ export function avaliarPraia(
         });
     } else {
         dadosDisponiveis++;
-        if (clima.probabilidadeChuvaMaximaPct >= 60) {
-            nota -= objetivo === 'surf' ? 15 : 30;
+        if (clima.probabilidadeChuvaMaximaPct >= config.chuva.altaPct) {
+            nota -= objetivo === 'surf' ? config.chuva.penalidadeAltaSurf : config.chuva.penalidadeAlta;
             motivos.push(`A probabilidade máxima de chuva é ${clima.probabilidadeChuvaMaximaPct}%.`);
-        } else if (clima.probabilidadeChuvaMaximaPct >= 30) {
-            nota -= 10;
+        } else if (clima.probabilidadeChuvaMaximaPct >= config.chuva.moderadaPct) {
+            nota -= config.chuva.penalidadeModerada;
             motivos.push(`Há possibilidade de chuva no período (${clima.probabilidadeChuvaMaximaPct}%).`);
         } else {
             motivos.push(`A probabilidade máxima de chuva é baixa (${clima.probabilidadeChuvaMaximaPct}%).`);
@@ -75,11 +77,11 @@ export function avaliarPraia(
     } else {
         dadosDisponiveis++;
         const vento = clima.velocidadeVentoMediaKmH;
-        if (objetivo !== 'surf' && vento >= 30) {
-            nota -= 25;
+        if (objetivo !== 'surf' && vento >= config.vento.forteKmH) {
+            nota -= config.vento.penalidadeForte;
             motivos.push(`O vento médio de ${vento} km/h reduz o conforto previsto.`);
-        } else if (objetivo !== 'surf' && vento >= 18) {
-            nota -= 10;
+        } else if (objetivo !== 'surf' && vento >= config.vento.moderadoKmH) {
+            nota -= config.vento.penalidadeModerada;
             motivos.push(`O vento médio previsto é ${vento} km/h.`);
         } else {
             motivos.push(`O vento médio previsto é ${vento} km/h.`);
@@ -87,7 +89,7 @@ export function avaliarPraia(
     }
 
     if (mar.alturaOndaMaximaM === null) {
-        nota -= 30;
+        nota -= config.ondas.semDados;
         alertas.push({
             codigo: 'ondas-indisponiveis',
             mensagem: 'A previsão de ondas não está disponível; ausência de dado não representa mar calmo.',
@@ -99,22 +101,22 @@ export function avaliarPraia(
         dadosDisponiveis++;
         const onda = mar.alturaOndaMaximaM;
         if (objetivo === 'surf') {
-            if (onda < 0.4) {
-                nota -= 35;
+            if (onda < config.ondas.surfBaixaM) {
+                nota -= config.ondas.penalidadeSurfBaixa;
                 motivos.push(`A altura máxima prevista de ${onda} m é baixa para surf.`);
-            } else if (onda > 2.5) {
-                nota -= 40;
+            } else if (onda > config.ondas.surfAltaM) {
+                nota -= config.ondas.penalidadeSurfAlta;
                 motivos.push(`A altura máxima prevista de ${onda} m exige cautela e experiência.`);
             } else {
                 motivos.push(`A altura máxima prevista das ondas é ${onda} m.`);
             }
         } else {
-            const limite = objetivo === 'criancas' ? 0.6 : objetivo === 'banho' ? 1 : 1.5;
+            const limite = objetivo === 'criancas' ? config.ondas.limiteCriancasM : objetivo === 'banho' ? config.ondas.limiteBanhoM : config.ondas.limiteRelaxarM;
             if (onda > limite * 1.5) {
-                nota -= objetivo === 'criancas' ? 50 : 35;
+                nota -= objetivo === 'criancas' ? config.ondas.penalidadeForteCriancas : config.ondas.penalidadeForte;
                 motivos.push(`A altura máxima prevista de ${onda} m é elevada para o objetivo.`);
             } else if (onda > limite) {
-                nota -= objetivo === 'criancas' ? 30 : 20;
+                nota -= objetivo === 'criancas' ? config.ondas.penalidadeIntermediariaCriancas : config.ondas.penalidadeIntermediaria;
                 motivos.push(`A altura máxima prevista de ${onda} m requer atenção para o objetivo.`);
             } else {
                 motivos.push(`A altura máxima prevista das ondas é ${onda} m.`);
@@ -123,7 +125,7 @@ export function avaliarPraia(
     }
 
     if (objetivo === 'criancas' && !praia.indicacaoEstatica.includes('familia')) {
-        nota -= 15;
+        nota -= config.criancasSemPerfilFamilia;
         motivos.push('O cadastro editorial não destaca este local como procurado por famílias.');
     }
 
@@ -131,5 +133,5 @@ export function avaliarPraia(
     if (dadosDisponiveis === 0) nota = Math.min(nota, 34);
     nota = Math.max(0, Math.min(100, Math.round(nota)));
 
-    return { nota, situacao: situacao(nota), motivos, alertas, confianca };
+    return { nota, situacao: situacao(nota), motivos, alertas, confianca, metricas: interpretarMetricas(objetivo, clima, mar) };
 }

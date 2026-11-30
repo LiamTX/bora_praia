@@ -17,6 +17,7 @@ Implicações para a API:
 - Os fluxos públicos de consulta e recomendação não devem exigir autenticação ou cadastro.
 - A API é a dona das regras de avaliação, scores e ranking por praia, período e objetivo; o frontend apenas apresenta esses resultados.
 - Toda recomendação deve devolver justificativas compreensíveis e, quando couber, alternativas à praia consultada.
+- Cada avaliação publica `metricas.vento`, `metricas.ondas` e `metricas.chuva` com rótulo, escala, índice atual e impacto por objetivo. A intensidade física não muda entre objetivos; somente o impacto muda. Recomendações propagam as interpretações da avaliação escolhida, e métrica com valor `null` recebe interpretação `null`.
 - Condições e previsões devem carregar unidades, período e horário de atualização. Ausência de dado não equivale a condição favorável ou zero.
 - Previsão não é garantia de segurança: evite afirmar que uma praia é segura com base apenas no score.
 - Datas e horários exibidos para Florianópolis usam `America/Sao_Paulo`; persistência deve preservar instantes sem perder essa referência.

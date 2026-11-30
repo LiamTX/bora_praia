@@ -12,6 +12,7 @@
     "start:dev": "nest start --watch",
     "start:debug": "nest start --debug --watch",
     "start:prod": "node dist/infra/http/nestjs/src/main",
+    "ingestion:run": "ts-node -r tsconfig-paths/register core/infra/http/nestjs/src/run-ingestion.ts",
     "typeorm": "ts-node -r tsconfig-paths/register ./node_modules/typeorm/cli.js -d core/infra/db/typeorm/postgresql/postgresql.ormconfig.ts",
     "migration:generate": "npm run typeorm migration:generate",
     "migration:create": "npm run typeorm migration:create",
@@ -45,13 +46,15 @@
     "@types/express": "^4.17.21",
     "@types/jest": "^29.5.12",
     "@types/node": "^20.14.0",
+    "eslint": "^9.39.5",
     "jest": "^29.7.0",
     "prettier": "^3.3.0",
     "ts-jest": "^29.2.0",
     "ts-loader": "^9.5.0",
     "ts-node": "^10.9.2",
     "tsconfig-paths": "^4.2.0",
-    "typescript": "^5.5.0"
+    "typescript": "^5.5.0",
+    "typescript-eslint": "^8.74.0"
   },
   "jest": {
     "clearMocks": true,

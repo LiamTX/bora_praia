@@ -32,7 +32,7 @@ export class ErrorFilter implements ExceptionFilter {
             const status = exception.getStatus();
             const res = exception.getResponse();
             const message = typeof res === 'string' ? res : (res as any).message;
-            return response.status(status).json(Response.error(null, message, status));
+            return response.status(status).json(Response.error(null, Array.isArray(message) ? message[0] : message, status));
         }
 
         if (exception?.statusCode && exception?.message) {

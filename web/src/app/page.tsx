@@ -1,41 +1,55 @@
-const goals = ["Relaxar", "Tomar banho", "Surfar"];
+import { connection } from "next/server";
+import { Suspense } from "react";
+import { HomeExperience } from "@/features/beaches/components/home-experience";
+import { listBeaches } from "@/features/beaches/services/beaches.service";
+import { ApiError } from "@/lib/api";
+import { localDate } from "@/lib/date";
+import type { Beach } from "@/types/api";
 
-export default function Home() {
+async function HomeContent({ searchParams }: { searchParams: PageProps<"/">["searchParams"] }) {
+  const params = await searchParams;
+  await connection();
+  const today = localDate();
+  let beaches: Beach[] = [];
+  let error: string | undefined;
+  try {
+    beaches = await listBeaches();
+  } catch (cause) {
+    error = cause instanceof ApiError ? cause.message : "Tente novamente em alguns instantes.";
+  }
+
   return (
-    <div className="flex min-h-screen flex-col bg-background">
-      <header className="mx-auto flex w-full max-w-6xl items-center justify-between px-5 py-6 sm:px-8">
-        <p className="text-lg font-semibold tracking-tight">Praia Certa</p>
-        <p className="text-sm text-muted-foreground">Florianópolis</p>
-      </header>
+    <HomeExperience
+      beaches={beaches}
+      today={today}
+      initialMode={params.modo === "recomendacao" ? "recommendation" : "search"}
+      error={error}
+    />
+  );
+}
 
-      <main className="mx-auto flex w-full max-w-6xl flex-1 items-center px-5 py-16 sm:px-8 sm:py-24">
-        <section className="max-w-3xl" aria-labelledby="hero-title">
-          <p className="mb-4 text-sm font-medium text-muted-foreground">
-            Condições do tempo e do mar, sem cadastro
-          </p>
-          <h1
-            id="hero-title"
-            className="text-balance text-4xl font-semibold tracking-tight sm:text-6xl"
-          >
-            Encontre a praia certa para o seu momento.
-          </h1>
-          <p className="mt-6 max-w-2xl text-pretty text-lg leading-8 text-muted-foreground">
-            Compare previsões de chuva, vento, rajadas e ondas para escolher
-            onde aproveitar Florianópolis, com recomendações claras e
-            alternativas para cada objetivo.
-          </p>
-          <ul className="mt-8 flex flex-wrap gap-3" aria-label="Objetivos disponíveis">
-            {goals.map((goal) => (
-              <li
-                key={goal}
-                className="rounded-full border bg-card px-4 py-2 text-sm font-medium"
-              >
-                {goal}
-              </li>
-            ))}
-          </ul>
-        </section>
-      </main>
+function HomeFallback() {
+  return (
+    <div role="status" className="mt-8" aria-label="Carregando catálogo de praias">
+      <div className="h-[76px] animate-pulse rounded-[28px] bg-muted motion-reduce:animate-none sm:h-[68px] sm:rounded-full" />
     </div>
+  );
+}
+
+export default function Home({ searchParams }: PageProps<"/">) {
+  return (
+    <main id="conteudo" className="content-container flex-1 py-8 sm:py-12">
+      <section className="mx-auto max-w-4xl text-center" aria-labelledby="home-title">
+        <h1 id="home-title" className="text-balance text-[2.5rem] font-extrabold leading-[1.08] tracking-[-0.045em] text-brand sm:text-6xl">
+          Qual praia combina com o seu dia?
+        </h1>
+        <p className="mx-auto mt-4 max-w-xl text-pretty text-base leading-7 text-secondary-text sm:text-lg">
+          Escolha pelo que importa: mar, vento, chuva e o seu plano.
+        </p>
+        <Suspense fallback={<HomeFallback />}>
+          <HomeContent searchParams={searchParams} />
+        </Suspense>
+      </section>
+    </main>
   );
 }

@@ -71,10 +71,12 @@ export function agregarClima(
     data: string,
     periodo: PeriodoDTO,
     now: Date,
+    horario?: string,
 ): ClimaPeriodoDTO {
     const hourly = forecast.hourly;
-    const indices = indicesPeriodo(hourly.time, data, periodo, now);
-    const usarCurrent = periodo === 'agora' && data === dataLocal(now);
+    const indiceHorario = horario ? hourly.time.indexOf(horario) : -1;
+    const indices = horario ? (indiceHorario >= 0 ? [indiceHorario] : []) : indicesPeriodo(hourly.time, data, periodo, now);
+    const usarCurrent = !horario && periodo === 'agora' && data === dataLocal(now);
 
     return {
         temperaturaMediaC: usarCurrent ? forecast.current.temperature_2m : media(hourly.temperature_2m, indices),
@@ -99,9 +101,11 @@ export function agregarMar(
     data: string,
     periodo: PeriodoDTO,
     now: Date,
+    horario?: string,
 ): MarPeriodoDTO {
     const hourly = marine.hourly;
-    const indices = indicesPeriodo(hourly.time, data, periodo, now);
+    const indiceHorario = horario ? hourly.time.indexOf(horario) : -1;
+    const indices = horario ? (indiceHorario >= 0 ? [indiceHorario] : []) : indicesPeriodo(hourly.time, data, periodo, now);
 
     return {
         alturaOndaMediaM: media(hourly.wave_height, indices),

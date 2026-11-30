@@ -1,10 +1,26 @@
 import { PraiaResumoDTO } from '@domain/_usecase/praias/praia.dto';
+import { ForecastLatestStatus } from '@domain/db/entities/forecast-latest.entity';
 
 export type ObjetivoDTO = 'relaxar' | 'banho' | 'surf' | 'criancas';
 export type PeriodoDTO = 'agora' | 'manha' | 'tarde' | 'dia';
 export type SituacaoDTO = 'muito_favoravel' | 'favoravel' | 'moderada' | 'pouco_favoravel' | 'desfavoravel';
 export type ConfiancaDTO = 'alta' | 'media' | 'baixa';
 export type SeveridadeAlertaDTO = 'informativa' | 'atencao' | 'critica';
+export type NivelMetricaDTO = 'leve' | 'moderado' | 'forte' | 'muito_forte' | 'baixas' | 'moderadas' | 'altas' | 'muito_altas' | 'baixa' | 'moderada' | 'alta';
+
+export interface InterpretacaoMetricaDTO {
+    nivel: NivelMetricaDTO;
+    rotulo: string;
+    escala: string[];
+    indiceAtual: number;
+    impacto: string;
+}
+
+export interface MetricasAvaliacaoDTO {
+    vento: InterpretacaoMetricaDTO | null;
+    ondas: InterpretacaoMetricaDTO | null;
+    chuva: InterpretacaoMetricaDTO | null;
+}
 
 export interface AlertaDTO {
     codigo: string;
@@ -20,6 +36,7 @@ export interface AvaliacaoPraiaDTO {
     motivos: string[];
     alertas: AlertaDTO[];
     confianca: ConfiancaDTO;
+    metricas: MetricasAvaliacaoDTO;
 }
 
 export interface ClimaPeriodoDTO {
@@ -53,7 +70,10 @@ export interface CondicoesPraiaDTO {
     praia: PraiaResumoDTO;
     data: string;
     periodo: PeriodoDTO;
-    atualizadoEm: string;
+    status: ForecastLatestStatus;
+    geradoEm: string | null;
+    atualizadoEm: string | null;
+    expiraEm: string | null;
     clima: ClimaPeriodoDTO;
     mar: MarPeriodoDTO;
     avaliacoes: Record<ObjetivoDTO, AvaliacaoPraiaDTO>;
