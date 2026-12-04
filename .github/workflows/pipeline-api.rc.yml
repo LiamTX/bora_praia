@@ -16,7 +16,7 @@ permissions:
 jobs:
   # Define em que "maquina" o pipeline roda no servidor do github e sobe a imagem para o docker hub(sempre ubuntu bb)
   build-and-push:
-    runs-on: ubuntu-lastest
+    runs-on: ubuntu-latest
 
     # Todo comando "run" desse job executa somente dentro de /api
     defaults:
@@ -26,7 +26,7 @@ jobs:
     steps:
       # Invoca action do github pra clonar o repo pro servidor virtual ubuntu
       - name: Checkout Source Code
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       # Define a versão do node
       - name: Setup Node.js
@@ -35,6 +35,7 @@ jobs:
           node-version: "26.13.1"
           # Cacheia as dependencias para reduzir o tempo de futuros deploys
           cache: npm
+          cache-dependency-path: api/package-lock.json
 
       # Instala as dependencias
       - name: Install Dependencies
@@ -57,7 +58,7 @@ jobs:
 
       # Plugin para executar build and push da imagem
       - name: Setup Docker Buildx
-        uses: docker/build-push-action@v7
+        uses: docker/setup-buildx-action@v7
 
       - name: Build and Push API Image
         uses: docker/build-push-action@v7
