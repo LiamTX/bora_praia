@@ -67,8 +67,8 @@ jobs:
           file: ./api/Dockerfile
           push: true
           tags: |
-            ${{ secrets.DOCKER_USERNAME }}/bora_praia_api:latest
-            ${{ secrets.DOCKER_USERNAME }}/bora_praia_api:${{ github.sha }}
+            ${{ secrets.DOCKER_USERNAME }}/bora-praia-api:latest
+            ${{ secrets.DOCKER_USERNAME }}/bora-praia-api:${{ github.sha }}
 
   # Faz o deploy da imagem no servidor de homolog, normalmente usando um script onde
   # após conectar ao servidor roda migration, para a imagem antiga e substitui pela nova
