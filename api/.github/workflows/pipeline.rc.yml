@@ -1,0 +1,56 @@
+name: Pipeline release
+
+# Define em que branch o workflow é ativado quando houver um commit
+on:
+  push:
+    branches:
+      - "release/*"
+
+jobs:
+  # Define em que "maquina" o pipeline roda no servidor do github e sobe a imagem para o docker hub(sempre ubuntu bb)
+  build-and-push:
+    runs-on: ubuntu-lastest
+
+    steps:
+      # Invoca action do github pra clonar o repo pro servidor virtual ubuntu
+      - name: Checkout Source Code
+        uses: actions/checkout@v4
+
+      # Define a versão do node
+      - name: Setup Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: "26.13.1"
+          # Cacheia as dependencias para reduzir o tempo de futuros deploys
+          cache: npm
+
+      # Instala as dependencias
+      - name: Install Dependencies
+        run: npm ci
+
+      # Roda os testes
+      - name: Run Tests
+        run: npm test
+
+      # Build a api
+      - name: Build NestJS Application
+        run: npm run build
+
+      # Autentica no docker hub
+      - name: Auth to Docker hub
+        uses: docker/login-action@v4
+        with:
+          username: ${{ secrets.DOCKER_USERNAME }}
+          password: ${{ secrets.DOCKER_TOKEN }}
+
+  # Faz o deploy da imagem no servidor de homolog, normalmente usando um script onde
+  # após conectar ao servidor roda migration, para a imagem antiga e substitui pela nova
+#   deploy-homolog:
+#     needs: build-and-push
+#     runs-on: ubuntu-latest
+#
+#     steps:
+#       - name: Deploy on homolog server
+#         run: |
+#           ssh usuario-da-vps@${{secrets.VPS_HOMOLOG_HOST}} \
+#             "/opt/minha-api/deploy.sh ${GITHUB_SHA}"
