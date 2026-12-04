@@ -5,11 +5,23 @@ on:
   push:
     branches:
       - "release/*"
+    # Olha alterações de uma pasta ou arquivo especifico, nesse caso a api
+    paths:
+      - "api/**"
+      - ".github/workflows/pipeline-api.rc.yml"
+
+permissions:
+  contents: read
 
 jobs:
   # Define em que "maquina" o pipeline roda no servidor do github e sobe a imagem para o docker hub(sempre ubuntu bb)
   build-and-push:
     runs-on: ubuntu-lastest
+
+    # Todo comando "run" desse job executa somente dentro de /api
+    defaults:
+      run:
+        working-directory: api
 
     steps:
       # Invoca action do github pra clonar o repo pro servidor virtual ubuntu
@@ -43,8 +55,23 @@ jobs:
           username: ${{ secrets.DOCKER_USERNAME }}
           password: ${{ secrets.DOCKER_TOKEN }}
 
+      # Plugin para executar build and push da imagem
+      - name: Setup Docker Buildx
+        uses: docker/build-push-action@v7
+
+      - name: Build and Push API Image
+        uses: docker/build-push-action@v7
+        with:
+          context: api
+          file: ./api/Dockerfile
+          push: true
+          tags: |
+            ${{ secrets.DOCKER_USERNAME }}/bora_praia_api:latest
+            ${{ secrets.DOCKER_USERNAME }}/bora_praia_api:${{ github.sha }}
+
   # Faz o deploy da imagem no servidor de homolog, normalmente usando um script onde
   # após conectar ao servidor roda migration, para a imagem antiga e substitui pela nova
+
 #   deploy-homolog:
 #     needs: build-and-push
 #     runs-on: ubuntu-latest
