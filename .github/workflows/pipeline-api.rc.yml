@@ -58,7 +58,7 @@ jobs:
 
       # Plugin para executar build and push da imagem
       - name: Setup Docker Buildx
-        uses: docker/setup-buildx-action@v7
+        uses: docker/setup-buildx-action@v4
 
       - name: Build and Push API Image
         uses: docker/build-push-action@v7
